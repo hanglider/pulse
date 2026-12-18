@@ -1,0 +1,23 @@
+services:
+  app:
+    build: app
+    image: hanglider/pulse-app:v1
+    restart: unless-stopped
+    ports: ["${BIND_IP:-127.0.0.1}:18080:8000"]
+    environment:
+      REDIS_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    build: db
+    image: hanglider/pulse-db:v1
+    restart: unless-stopped
+    volumes: ["data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+      retries: 10
+volumes:
+  data:

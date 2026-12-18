@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse · Мониторинг</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b141e;color:#edf6ff;font:16px system-ui;margin:clamp(24px,6vh,70px) auto;padding:0 5%;max-width:980px}
+header,section,.row,.ticks{display:flex;align-items:center;justify-content:space-between}
+strong{color:#60ebc0;letter-spacing:4px}small,p,footer,.ticks,.axis{color:#a1b6ca}
+h1{font-size:clamp(25px,5vw,42px);letter-spacing:-.04em;margin:28px 0 6px}
+p{margin:0 0 24px;font-size:14px}
+section{gap:2%}
+article,figure{background:#111f2e;border:1px solid #25384a;border-radius:16px;padding:clamp(10px,2.4vw,24px)}
+article{flex:1;font-size:clamp(12px,2vw,16px);font-variant-numeric:tabular-nums}
+article:before{content:'';display:inline-block;background:var(--c);width:8px;height:8px;border-radius:50%;margin-right:5px}
+b{display:block;font-size:clamp(22px,4vw,36px);margin:7px 0;color:var(--c)}
+i{display:block;height:4px;border-radius:4px;background:linear-gradient(to right,var(--c) var(--load,0%),#26374b 0)}
+figure{margin:16px 0}
+.axis,.ticks{font-size:12px}
+.axis{display:flex;flex-direction:column;justify-content:space-between;height:calc(100% + 16px);width:44px}
+.row{height:clamp(160px,30vh,300px);margin:26px 0 12px}
+svg{width:calc(100% - 44px);height:100%;overflow:visible}
+polyline{fill:none;stroke-width:2.6;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.ticks{margin-left:44px}footer{font:13px/1.7 system-ui;overflow-wrap:anywhere}
+</style>
+<header><strong>∿ PULSE</strong><small>Обновление каждые 2 с</small></header>
+<h1>Загрузка процессоров</h1>
+<p>Учебный стенд · Синтетические данные</p>
+<section></section>
+<figure>
+<figcaption>Загрузка CPU за минуту</figcaption>
+<div class="row">
+<div class="axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+<svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Динамика загрузки трёх серверов за 60 секунд">
+<path d="M0 0H300M0 25H300M0 50H300M0 75H300M0 100H300" stroke="#30455b" vector-effect="non-scaling-stroke"/>
+</svg>
+</div>
+<div class="ticks"><span>−60 с</span><span>−45 с</span><span>−30 с</span><span>−15 с</span><span>Сейчас</span></div>
+</figure>
+<footer>Загрузка…</footer>
+<script>
+const footer=document.querySelector('footer')
+const series=['#60ebc0','#83b6ff','#ffbf75'].map((color,i)=>{
+  const card=document.createElement('article')
+  card.style.setProperty('--c',color)
+  card.innerHTML='server-0'+(i+1)+'<b>—</b><i></i>'
+  document.querySelector('section').append(card)
+  const line=document.createElementNS('http://www.w3.org/2000/svg','polyline')
+  line.setAttribute('stroke',color)
+  document.querySelector('svg').append(line)
+  return {card,line}
+})
+async function refresh(){
+  try{
+    const response=await fetch('/api',{signal:AbortSignal.timeout(1900)})
+    const {cpu,node,visits,history,timestamp}=await response.json()
+    series.forEach(({card,line},i)=>{
+      card.querySelector('b').textContent=cpu[i]+'%'
+      card.style.setProperty('--load',cpu[i]+'%')
+      line.setAttribute('points',history.map((v,j)=>j*10+','+(100-v[i])).join(' '))
+    })
+    footer.textContent='Ответ от '+node+' · '+new Date(timestamp*1000).toLocaleTimeString()+(visits===null?'':' · Запросов в Redis — '+visits)
+  }catch{footer.textContent='Нет связи с сервером. Повтор через 2 секунды.'}
+}
+refresh()
+setInterval(refresh,2000)
+</script></html>
