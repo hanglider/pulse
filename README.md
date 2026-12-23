@@ -6,7 +6,7 @@
 |---|---|
 | [2. Docker](#2-docker) | Сохраняется ли счётчик в Redis после пересоздания контейнеров |
 | [3. Kubernetes](#3-kubernetes) | Как Nginx распределяет запросы между тремя репликами |
-| [4. Микросервисы](design/) | [Видео на английском](https://raw.githubusercontent.com/hanglider/pulse/main/design/Pulse.mp4), схемы и расчёт нагрузки |
+| [4. Микросервисы](design/) | [Видео на английском](https://raw.githubusercontent.com/hanglider/pulse/324f020e4fbe2dea0b508a2df1331a39d871682a/design/Pulse.mp4?download=1), схемы и расчёт нагрузки |
 | [5. RabbitMQ](messaging/) | Три операции, ручные подтверждения и очередь ошибок |
 | [6. CI/CD](#6-cicd) | [Успешный запуск](https://github.com/hanglider/pulse/actions/runs/51379086506) и [Docker-образ](https://github.com/users/hanglider/packages/container/package/pulse-metrics) |
 
