@@ -1,0 +1,39 @@
+name: Pulse metrics
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pyyaml==6.0.3
+      - name: Static analysis and unit tests
+        run: python ci.py quality
+      - name: RabbitMQ routing and DLQ
+        run: python ci.py integration
+  publish:
+    needs: verify
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml==6.0.3
+      - name: Build and push
+        run: python ci.py publish
+        env:
+          CI_REGISTRY: ghcr.io
+          CI_REGISTRY_USER: ${{ github.actor }}
+          CI_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          CI_REGISTRY_IMAGE: ghcr.io/hanglider/pulse-metrics
+          CI_COMMIT_SHA: ${{ github.sha }}

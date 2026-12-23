@@ -1,0 +1,32 @@
+name: pulse-mq
+x-worker: &worker
+  build: .
+  environment:
+    BROKER: rabbit
+  depends_on:
+    rabbit:
+      condition: service_healthy
+  restart: on-failure
+services:
+  rabbit:
+    image: rabbitmq:4-alpine
+    hostname: rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: lab
+      RABBITMQ_DEFAULT_PASS: local-demo
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
+    volumes:
+      - queue:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 8s
+      retries: 20
+  producer:
+    <<: *worker
+    command: ["producer"]
+  consumer:
+    <<: *worker
+    command: ["consumer"]
+volumes:
+  queue:

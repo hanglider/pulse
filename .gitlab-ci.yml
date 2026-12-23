@@ -1,0 +1,38 @@
+stages: [verify, publish]
+
+quality:
+  stage: verify
+  image: python:3.13-slim
+  script:
+    - python -m pip install -r messaging/requirements.txt ruff==0.17.8
+    - ruff check messaging
+    - ruff format --check messaging
+    - python -m unittest discover -s messaging -v
+
+integration:
+  stage: verify
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - sh messaging/smoke.sh
+  after_script:
+    - docker compose -f messaging/compose.yaml down -v
+
+publish:
+  stage: publish
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" messaging
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
