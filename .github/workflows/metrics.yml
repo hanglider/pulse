@@ -33,6 +33,7 @@ jobs:
         run: python ci.py publish
         env:
           CI_REGISTRY: ghcr.io
+          CI_PROJECT_URL: https://github.com/hanglider/pulse
           CI_REGISTRY_USER: ${{ github.actor }}
           CI_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
           CI_REGISTRY_IMAGE: ghcr.io/hanglider/pulse-metrics
